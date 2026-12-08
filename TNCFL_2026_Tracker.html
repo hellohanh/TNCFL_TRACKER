@@ -4969,7 +4969,7 @@ const RULES = {
   sidebet_participants: ['Hanh','Randy','Damian','Kevin','Kito',"D'lyn",'Ted','Aidan','Tony','Tim'], // all 10 in for 2026
   // Playoff pool: opt-in $50/participant (2020+). Participants TBD.
   playoff_buyin: 50,
-  playoff_participants: [], // Entry 444: nobody has opted in yet; add each manager's name as they opt in (fee applies from Week 11)
+  playoff_participants: ['Damian','Aidan','Ted','Kevin','Tim','Hanh','Randy',"D'lyn",'Kito'], // Entry 448 (2026-12-08): 9 in, Tony out; $50 each (fee applies from Week 11)
   payout_pct: [0.40, 0.30, 0.20, 0.10],
   dhmotw_threshold: 200, // score >= this triggers DHMOTW (2016+)
 };
@@ -5357,7 +5357,9 @@ function renderMoney() {
 // PLAYOFF_STATE.seeds is only used as a manual override if commissioner reorders
 // seeds during the Wk 13 lock confirmation. If empty, auto-seeding from ESPN is used.
 const PLAYOFF_STATE = {
-  seeds: [],  // leave empty for auto-seed from ESPN standings; fill to override
+  // Entry 448 (2026-12-08, Hanh): seeded from ESPN Season Stats rank (Hanh's screenshot), Tony (6th) opted out.
+  // When this list is filled it is shown right away, even before the cutoff-week lock.
+  seeds: ['Damian','Aidan','Ted','Kevin','Tim','Hanh','Randy',"D'lyn",'Kito'],
 }
 
 // ESPN_STANDINGS: populated by fetchESPNData() from mTeam record.overall
@@ -5524,7 +5526,8 @@ function renderPlayoffs() {
   const cutoffWk  = n > 8 ? 13 : 14;
   const cutoffIdx = Math.min(cutoffWk - 1, TOTAL_WKS - 1);
   const participants = RULES.playoff_participants;
-  const seedingFinal = TOTAL_WKS >= cutoffWk;
+  const seedOverride = PLAYOFF_STATE.seeds.length === n;   // Entry 448: commissioner seeds show even before the cutoff lock
+  const seedingFinal = TOTAL_WKS >= cutoffWk || seedOverride;
 
   // Auto-seed by ESPN win/loss record (ESPN_STANDINGS populated from mTeam fetch).
   // Tiebreaker: wins desc -> pointsFor desc -> cumulative pts (matches ESPN sort).
@@ -5532,7 +5535,7 @@ function renderPlayoffs() {
   let seeds;
   if (!seedingFinal) {
     seeds = Array(n).fill('TBD');
-  } else if (PLAYOFF_STATE.seeds.length === n) {
+  } else if (seedOverride) {
     seeds = PLAYOFF_STATE.seeds; // commissioner override
   } else {
     seeds = [...participants].map(name => {
@@ -5720,9 +5723,10 @@ function renderPlayoffs() {
     // WC → Div connector
     // WC1 center(104) → D1 row2(42)
     // WC2 center(210) → D4 row1(272)
+    // Entry 448: draw the WC2 connector only when there is a WC2 game (10 teams); with 9 it dangled.
     html += conSVG(
-      seg(ctr(WC_TOP[1]), row2(D_TOP[1])) +
-      seg(ctr(WC_TOP[2]), row1(D_TOP[4]))
+      (wc1 ? seg(ctr(WC_TOP[1]), row2(D_TOP[1])) : '') +
+      (wc2 ? seg(ctr(WC_TOP[2]), row1(D_TOP[4])) : '')
     );
   }
 
@@ -6499,7 +6503,7 @@ const THEME_BANK = [
   'Stranger Things','Friends','The Office','Lord of the Rings','The Sopranos','Seinfeld',
   'Peaky Blinders','Dune','The Boys','Cobra Kai','Anchorman',"Ocean's Eleven",'Yellowstone','300',
 ];
-const THEMES_USED_2026 = ['Top Gun', 'Rocky', 'John Wick', 'Cobra Kai', 'The Hunger Games', 'Hercules', 'The Office', 'Moneyball', 'Stranger Things', 'Squid Game', 'G.I. Joe', 'Batman/Gotham']; // Wk1 Top Gun; Wk2 Rocky; Wk3 John Wick; Wk4 Cobra Kai; Wk5 The Hunger Games; Wk6 Hercules (commissioner's own theme); Wk7 The Office; Wk8 Moneyball (commissioner's own theme); Wk9 Stranger Things; Wk10 Squid Game; Wk11 G.I. Joe; Wk12 Batman/Gotham (commissioner's suggestion; Entry 447)
+const THEMES_USED_2026 = ['Top Gun', 'Rocky', 'John Wick', 'Cobra Kai', 'The Hunger Games', 'Hercules', 'The Office', 'Moneyball', 'Stranger Things', 'Squid Game', 'G.I. Joe', 'Batman/Gotham', 'The Matrix']; // Wk1 Top Gun; Wk2 Rocky; Wk3 John Wick; Wk4 Cobra Kai; Wk5 The Hunger Games; Wk6 Hercules (commissioner's own theme); Wk7 The Office; Wk8 Moneyball (commissioner's own theme); Wk9 Stranger Things; Wk10 Squid Game; Wk11 G.I. Joe; Wk12 Batman/Gotham (commissioner's suggestion; Entry 447); Wk13 The Matrix (Entry 449)
 
 // Storyline → curated theme fit (Entry 258). This is a first-pass creative
 // judgment call, not a computed/objective mapping — Hanh should feel free
@@ -7288,7 +7292,61 @@ In 4th place is <b style="color:#F943D5">Tim</b> with <b>1837.98</b> points, 0 p
 <b style="color:#6161F5">Randy</b> has <b>1662.42</b> points, 0 players received, 8 trans and 0 HMOTW; <b>-$556.00</b><br>
 <b style="color:#4AACED">D'lyn</b> has <b>1547.34</b> points, 0 players received, 16 trans and 0 HMOTW; <b>-$572.00</b></p>`,
   },
-  // Week 13 recap goes here after next lock session
+  // Entry 449 (S095): Week 13 recap (The Matrix) wired from the approved draft (Hanh's edits: money-circle odds only, playoff fee note, coin paragraph moved, HMOTW-fee paragraph cut, drought-history sentence added).
+  {
+    week: 13,
+    label: '',
+    title: 'Week 13',
+    body: `<p>🟢 Welcome to the desert of the real. For twenty weeks <b style="color:#6161F5">Randy</b> wandered it, and this week he took the red pill and walked out. Week 13's HMOTW belongs to <b style="color:#6161F5">Randy</b> at <b>192.04</b>, the highest score of the week and his best of the season, and it snaps a 20-week HMOTW drought that dated back to Week 10 of 2025. His season tally goes from 0 to <b>1.0</b>. It's a regular HMOTW, <b>7.96</b> short of a Double, but nobody in this league needed a win more. Last week's question was whether <b style="color:#6161F5">Randy</b> would find water before 20 became 21. He found it.</p>
+
+<p>🕶️ And the way he did it looked like the moment Neo stops the bullets. ESPN didn't see it coming: before Thursday night, <b style="color:#6161F5">Randy</b>'s projection was <b>75.50</b>, dead last in the league. After Thursday he had 0 points and sat 8th. Then the Sunday morning games kicked off and he put up <b>124.58</b> in a single session, jumped to #1, and never came down. By the end of Sunday afternoon he had all <b>192.04</b> on the board and nobody left to play. From there, no one's projection ever reached him; the closest anyone got was <b style="color:#4AACED">D'lyn</b> at <b>188.71</b>. The rest of the league spent Sunday night and Monday night chasing a number that was already locked in. Every session his projection climbed, from 10th to 1st.</p>
+
+<p>🚪 <b style="color:#4AACED">D'lyn</b> ran him close. His <b>182.96</b> was the second-best score of the week and his best of the season, just <b>9.08</b> short. For one week the two managers at the bottom of the standings finished 1-2. But with <b style="color:#6161F5">Randy</b> out of the desert, <b style="color:#4AACED">D'lyn</b> inherits it: he now holds the longest active HMOTW drought at 14 weeks, and he and <b style="color:#F54747">Tony</b> are the only managers still without an HMOTW in 2026. With <b style="color:#6161F5">Randy</b>'s win, every manager in the league has now earned a HMOTW within the last 15 weeks. That hadn't happened in a full 18-week stretch at any point from 2022 through 2025; the last time before this season was Week 17 of 2021.</p>
+
+<p>🕴️ Agent <b style="color:#05E632">Damian</b> had his worst week of the season: <b>120.16</b>, below his old low of <b>122.78</b>, and below the league average for the second straight week. Monday night saved some face, a <b>31.72</b>-point MNF finish that lifted him from 8th to 6th for the week. He's still #1, now 12 straight weeks, every week since Week 2. But the lead shrank for the second week in a row, from <b>149.28</b> to <b>142.20</b>, with <b style="color:#AED709">Aidan</b> doing the chipping again. Even so, it's the third-biggest lead after Week 13 in TNCFL history. The two bigger ones, <b style="color:#6161F5">Randy</b> in 2014 and <b style="color:#AED709">Aidan</b> in 2025, both finished 1st.</p>
+
+<p>🥄 There is no spoon, and there was no ceiling on <b style="color:#2EEAEA">Kevin</b> either. ESPN projected him for <b>109.39</b> on Thursday, ninth in the league; he scored <b>167.50</b>, the third-best score of the week, beating that projection by <b>58.11</b>. He climbed 2 spots to #4 and into the money. Behind him, <b style="color:#F943D5">Tim</b> and <b style="color:#F54747">Tony</b> fell out: <b style="color:#F54747">Tony</b> had the lowest score of the week (<b>106.68</b>) and dropped 3 spots to #6, one week after missing the HMOTW by <b>1.70</b>. <b style="color:#F943D5">Tim</b> slid to #5 on <b>113.72</b>. They're now <b>0.42</b> apart, about 12 points below the money line.</p>
+
+<p>🐈‍⬛ And then there's <b style="color:#B964F2">Ted</b>, who had a déjà vu moment. ESPN had him projected #1 in the league on Thursday and again on Sunday morning, at <b>165.91</b> and <b>161.48</b>. He finished with <b>112.92</b>, ninth this week. That's three straight weeks in the bottom two for <b style="color:#B964F2">Ted</b>, and he holds #7, just <b>3.46</b> ahead of <b style="color:#E09E06">Kito</b>.</p>
+
+<p>🗺️ Here's the map of the Matrix after Week 13. <b style="color:#05E632">Damian</b> stands alone, <b>142.20</b> points clear. <b style="color:#AED709">Aidan</b> holds #2, <b>22.40</b> ahead of <b style="color:#FF9900">Hanh</b>. <b style="color:#2EEAEA">Kevin</b> is <b>35.62</b> behind <b style="color:#FF9900">Hanh</b> and holds the last money spot. Then the knot: <b style="color:#F943D5">Tim</b> and <b style="color:#F54747">Tony</b>, less than half a point apart, about 12 back of <b style="color:#2EEAEA">Kevin</b>. A 42-point gap down to <b style="color:#B964F2">Ted</b> and <b style="color:#E09E06">Kito</b>, <b>3.46</b> apart and 55 to 58 back of the money. <b style="color:#6161F5">Randy</b> is <b>109.42</b> out of the money after his big week, and <b style="color:#4AACED">D'lyn</b> is alone at the far end. The league averaged <b>140.29</b> this week.</p>
+
+<p>🔮 So what does the Oracle say about the money circle? Five weeks are left. I simulated those five weeks 400,000 times, using each manager's 2026 scoring average (pulled halfway toward the league average, since hot and cold streaks tend to even out) and the league's normal week-to-week swing of about 29 points. The most likely finish:<br>
+• 1st: <b style="color:#05E632">Damian</b>, 95% of the time.<br>
+• 2nd: <b style="color:#AED709">Aidan</b>, 43% (<b style="color:#FF9900">Hanh</b> 26%).<br>
+• 3rd: <b style="color:#FF9900">Hanh</b>, 26% (<b style="color:#AED709">Aidan</b> 24%).<br>
+• 4th: <b style="color:#2EEAEA">Kevin</b>, 19%, just ahead of <b style="color:#FF9900">Hanh</b> (18%), <b style="color:#F943D5">Tim</b> (17%) and <b style="color:#F54747">Tony</b> (17%).<br>
+The odds of finishing anywhere in the money: <b style="color:#05E632">Damian</b> 100%, <b style="color:#AED709">Aidan</b> 84%, <b style="color:#FF9900">Hanh</b> 72%, <b style="color:#2EEAEA">Kevin</b> 46%, <b style="color:#F943D5">Tim</b> 36%, <b style="color:#F54747">Tony</b> 36%, <b style="color:#B964F2">Ted</b> 13%, <b style="color:#E09E06">Kito</b> 12%, <b style="color:#6161F5">Randy</b> 2%, <b style="color:#4AACED">D'lyn</b> 0%. History says expect a shake-up anyway: of the 60 money-circle spots held after Week 13, 48 held to the end of the season, and someone has climbed into the money from outside in 11 of 15 seasons. The biggest late climb was <b style="color:#F54747">Tony</b> in 2025, from #9 and <b>125.12</b> points back of 4th to finish #4. Free your mind.</p>
+
+<p>🏆 The playoffs start this week. Nine managers are in; <b style="color:#F54747">Tony</b> opted out. The bracket is seeded from ESPN's standings after Week 13: 1 <b style="color:#05E632">Damian</b>, 2 <b style="color:#AED709">Aidan</b>, 3 <b style="color:#B964F2">Ted</b>, 4 <b style="color:#2EEAEA">Kevin</b>, 5 <b style="color:#F943D5">Tim</b>, 6 <b style="color:#FF9900">Hanh</b>, 7 <b style="color:#6161F5">Randy</b>, 8 <b style="color:#4AACED">D'lyn</b>, 9 <b style="color:#E09E06">Kito</b>. In Week 14's Wild Card, <b style="color:#4AACED">D'lyn</b> (8) faces <b style="color:#E09E06">Kito</b> (9), and the winner gets <b style="color:#05E632">Damian</b> in Week 15. Everyone else has a bye into the Divisional Round: <b style="color:#2EEAEA">Kevin</b> vs <b style="color:#F943D5">Tim</b>, <b style="color:#FF9900">Hanh</b> vs <b style="color:#B964F2">Ted</b>, and <b style="color:#6161F5">Randy</b> vs <b style="color:#AED709">Aidan</b>. Every matchup is decided by the weekly fantasy score. The pool is <b>$450</b>. Note on the balances: every manager's balance except <b style="color:#F54747">Tony</b>'s went down by <b>$50</b> this week, because the <b>$50</b> playoff buy-in is now included for the nine managers who are in.</p>
+
+<p>🪙 Last week we flipped Two-Face's coin and said Week 13 should be heads. It was. <b style="color:#FF9900">Hanh</b> scored <b>163.12</b>, fourth-best this week, jumped 2 spots to #3 and is back in the money circle. That's in, out, in, out, in, five weeks running. He sits <b>22.40</b> points behind <b style="color:#AED709">Aidan</b> at #2, and his <b>-$132</b> is still the best balance in the league, <b>$130</b> ahead of <b style="color:#AED709">Aidan</b>'s <b>-$262</b>.</p>
+
+<p>💸 On the wire, 15 transactions this week, up from 13. <b style="color:#AED709">Aidan</b>, <b style="color:#B964F2">Ted</b> and <b style="color:#6161F5">Randy</b> led with 3 each; <b style="color:#05E632">Damian</b> and <b style="color:#4AACED">D'lyn</b> had 2; <b style="color:#FF9900">Hanh</b> and <b style="color:#2EEAEA">Kevin</b> had 1. <b style="color:#F943D5">Tim</b>, <b style="color:#F54747">Tony</b> and <b style="color:#E09E06">Kito</b> sat it out. At <b>$2</b> a move, that's <b>$30</b> for the week and <b>$382</b> for the season, 191 transactions in all, plus <b>$8</b> in trade fees from the 4 players traded earlier in the season. The season is on pace for roughly <b>$529</b> in transaction fees by the end of Week 18, up from last week's <b>$528</b>.</p>
+
+<p>🔔 Week 14 is next, and the playoffs are here. Does <b style="color:#4AACED">D'lyn</b> ride his best week of the season past <b style="color:#E09E06">Kito</b> in the Wild Card? Can anyone take <b>142.20</b> points off <b style="color:#05E632">Damian</b> in five weeks, or does Agent <b style="color:#05E632">Damian</b> finish what he started in Week 2? Does <b style="color:#FF9900">Hanh</b>'s coin stay on heads? Who wins the coin flip between <b style="color:#F943D5">Tim</b> and <b style="color:#F54747">Tony</b>, <b>0.42</b> apart, for a shot at <b style="color:#2EEAEA">Kevin</b>'s money spot? Can <b style="color:#4AACED">D'lyn</b> end his 14-week drought, and can <b style="color:#F54747">Tony</b> finally get his first HMOTW of 2026? And the jersey bet: <b style="color:#6161F5">Randy</b> leads <b style="color:#FF9900">Hanh</b> 1-0, with the Week 15 rematch two weeks out, and <b style="color:#6161F5">Randy</b> is suddenly the hottest manager in the league. Remember, all I'm offering is the truth. Nothing more.</p>
+
+<p>📋 <b>To the numbers, to the wall.</b><br>
+If the season were to end today, this will be the results:</p>
+
+<p>Total number of transactions: <b>191</b><br>
+Total number of players traded: <b>4</b><br>
+Total number of double HMOTW: <b>6</b></p>
+
+<p style="color:var(--text3);font-size:11px;">Amounts owed/won below include all transactions, side, playoff, and Super Bowl bets.</p>
+
+<p>In 1st place is <b style="color:#05E632">Damian</b> with <b>2164.10</b> points, 0 players received, 13 trans and 2 HMOTW; <b>-$416.00</b><br>
+In 2nd place is <b style="color:#AED709">Aidan</b> with <b>2021.90</b> points, 2 players received, 34 trans and 4 HMOTW; <b>-$262.00</b><br>
+In 3rd place is <b style="color:#FF9900">Hanh</b> with <b>1999.50</b> points, 0 players received, 21 trans and 5 HMOTW; <b>-$132.00</b><br>
+In 4th place is <b style="color:#2EEAEA">Kevin</b> with <b>1963.88</b> points, 0 players received, 8 trans and 1 HMOTW; <b>-$506.00</b><br>
+<b style="color:#F943D5">Tim</b> has <b>1951.70</b> points, 0 players received, 17 trans and 2 HMOTW; <b>-$424.00</b><br>
+<b style="color:#F54747">Tony</b> has <b>1951.28</b> points, 0 players received, 14 trans and 0 HMOTW; <b>-$568.00</b><br>
+<b style="color:#B964F2">Ted</b> has <b>1908.98</b> points, 2 players received, 26 trans and 2 HMOTW; <b>-$446.00</b><br>
+<b style="color:#E09E06">Kito</b> has <b>1905.52</b> points, 0 players received, 29 trans and 2 HMOTW; <b>-$448.00</b><br>
+<b style="color:#6161F5">Randy</b> has <b>1854.46</b> points, 0 players received, 11 trans and 1 HMOTW; <b>-$512.00</b><br>
+<b style="color:#4AACED">D'lyn</b> has <b>1730.30</b> points, 0 players received, 18 trans and 0 HMOTW; <b>-$626.00</b></p>`,
+  },
+  // Week 14 recap goes here after next lock session
   // ... and so on through Week 18
 ];
 
